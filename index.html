@@ -370,7 +370,7 @@ const clerkBoot = (async () => {
       add(`https://${host}/npm/@clerk/ui@1/dist/ui.browser.js`),
       add(`https://${host}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, { "data-clerk-publishable-key": CONFIG.clerkKey })
     ]);
-    clerk = window.Clerk; await clerk.load({ afterSignOutUrl: location.origin + location.pathname, appearance: APPEAR, ui: { ClerkUI: window.__internal_ClerkUICtor } });
+    clerk = window.Clerk; await clerk.load({ afterSignOutUrl: location.origin + location.pathname, signInFallbackRedirectUrl: location.origin + location.pathname, signUpFallbackRedirectUrl: location.origin + location.pathname, appearance: APPEAR, ui: { ClerkUI: window.__internal_ClerkUICtor } });
     clerk.addListener(({ user: u }) => {
       const nu = toUser(u), changed = (nu && nu.uid) !== (user && user.uid); user = nu;
       if (!booted) return; if (changed) user ? enterApp() : showAuth(); else if (user) { fillProfile(); syncPlan(); }
@@ -608,7 +608,7 @@ const authMsg = t => { const m = $("#authMsg"); m.hidden = !t; m.textContent = t
 function mountAuth() {
   const box = $("#clerkBox"); if (!clerk) return;
   try { clerk.unmountSignIn(box); } catch (e) {} try { clerk.unmountSignUp(box); } catch (e) {}
-  const here = location.href.split("#")[0], o = { routing: "virtual", appearance: APPEAR, fallbackRedirectUrl: here, forceRedirectUrl: here };
+  const here = location.href.split("#")[0], o = { routing: "virtual", appearance: APPEAR, fallbackRedirectUrl: here, forceRedirectUrl: here, signUpFallbackRedirectUrl: here, signUpForceRedirectUrl: here };
   clerk.mountSignIn(box, o);
 }
 $("#signout").onclick = () => { closeDrawer(); clerk && clerk.signOut({ redirectUrl: location.origin + location.pathname }); };
