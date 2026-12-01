@@ -370,7 +370,7 @@ const clerkBoot = (async () => {
       add(`https://${host}/npm/@clerk/ui@1/dist/ui.browser.js`),
       add(`https://${host}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, { "data-clerk-publishable-key": CONFIG.clerkKey })
     ]);
-    clerk = window.Clerk; await clerk.load({ appearance: APPEAR, ui: { ClerkUI: window.__internal_ClerkUICtor } });
+    clerk = window.Clerk; await clerk.load({ afterSignOutUrl: location.origin + location.pathname, appearance: APPEAR, ui: { ClerkUI: window.__internal_ClerkUICtor } });
     clerk.addListener(({ user: u }) => {
       const nu = toUser(u), changed = (nu && nu.uid) !== (user && user.uid); user = nu;
       if (!booted) return; if (changed) user ? enterApp() : showAuth(); else if (user) { fillProfile(); syncPlan(); }
@@ -472,7 +472,7 @@ document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
   $("#tos").hidden = b.dataset.d !== "tos"; $("#pp").hidden = b.dataset.d !== "pp"; $("#doc").scrollTop = 0;
 });
 $("#agree").onclick = () => { agreed.add(user.uid); try { localStorage.setItem(tKey(), TERMS_V); } catch (e) {} route(); };
-$("#termsOut").onclick = () => clerk && clerk.signOut();
+$("#termsOut").onclick = () => clerk && clerk.signOut({ redirectUrl: location.origin + location.pathname });
 
 let planIdx = 0;
 function goPlan(i) {
@@ -611,7 +611,7 @@ function mountAuth() {
   const here = location.href.split("#")[0], o = { routing: "virtual", appearance: APPEAR, fallbackRedirectUrl: here, forceRedirectUrl: here };
   clerk.mountSignIn(box, o);
 }
-$("#signout").onclick = () => { closeDrawer(); clerk && clerk.signOut(); };
+$("#signout").onclick = () => { closeDrawer(); clerk && clerk.signOut({ redirectUrl: location.origin + location.pathname }); };
 $("#manage").onclick = openAcct;
 
 function showAuth() {
